@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frame A — Initial Login Frame</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 1rem;
+    background: #f0fdf4;
+    color: #14532d;
+  }
+  .tag {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 700;
+    background: #16a34a;
+    color: #fff;
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    margin-bottom: .5rem;
+  }
+  h2 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  p { margin: 0 0 .75rem; font-size: .88rem; }
+  label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .2rem; }
+  input {
+    display: block;
+    width: 100%;
+    font-size: 16px;
+    padding: .5rem .65rem;
+    margin-bottom: .65rem;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+  }
+  button {
+    font-size: .95rem;
+    padding: .5rem 1rem;
+    background: #15803d;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+  <span class="tag">FRAME A (Initial Document)</span>
+  <h2>Step 1: Focus a field below, then open your password picker</h2>
+  <p>
+    Once you focus an input here, this frame arms a listener: the moment the
+    password picker covers the browser (<code>visibilitychange</code> / window
+    <code>blur</code>), this iframe will navigate itself to <code>frame-b.html</code>.
+  </p>
+
+  <form id="f" autocomplete="on">
+    <label for="u">Username</label>
+    <input id="u" name="username" type="text" autocomplete="username" placeholder="Tap here first" />
+
+    <label for="p">Password</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" placeholder="Password" />
+
+    <button type="submit">Test Submit (blocked locally)</button>
+  </form>
+
+  <script>
+    let armed = false;
+    let navigated = false;
+
+    function notifyParent(message) {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'autofill-test-log', message }, '*');
+      }
+    }
+
+    function triggerNavigation(reason) {
+      if (!armed || navigated) return;
+      navigated = true;
+      notifyParent(`Frame A saw ${reason} -> navigating iframe to frame-b.html in 250ms`);
+      setTimeout(() => {
+        window.location.href = 'frame-b.html?via=' + encodeURIComponent(reason);
+      }, 250);
+    }
+
+    document.querySelectorAll('input').forEach((el) => {
+      el.addEventListener('focus', () => {
+        if (!armed) {
+          armed = true;
+          notifyParent('Frame A input focused — navigation on picker open is now ARMED.');
+        }
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        triggerNavigation('visibilitychange(hidden)');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      triggerNavigation('window.blur');
+    });
+
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+    });
+  </script>
+</body>
+</html>

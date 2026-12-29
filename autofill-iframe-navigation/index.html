@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autofill Test: Subframe Navigation Race (TOCTOU)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1a1a1a;
+    line-height: 1.6;
+    background: #f5f5f5;
+    min-height: 100dvh;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .notice {
+    background: #fef2f2;
+    border: 3px solid #dc2626;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    color: #991b1b;
+  }
+  .notice h2 {
+    font-size: 1.35rem;
+    color: #dc2626;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    margin: 0 0 .5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-bottom: .8rem;
+  }
+  button {
+    font-family: inherit;
+    font-size: .95rem;
+    padding: .55rem .95rem;
+    color: #fff;
+    background: #1a1a1a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button.secondary { background: #4b5563; }
+  iframe {
+    width: 100%;
+    height: 360px;
+    border: 2px solid #2563eb;
+    border-radius: 8px;
+    background: #fff;
+  }
+  code {
+    background: rgba(0, 0, 0, .06);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .9em;
+  }
+  ol { margin: .5rem 0 0; padding-left: 1.3rem; }
+  #log {
+    margin-top: .75rem;
+    padding: .65rem .8rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .82rem;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Browser Autofill Security Test: Subframe Navigation Race (TOCTOU)</h1>
+
+  <div class="notice">
+    <h2>Test Site Warning &mdash; Triggers Autofill (Including Passwords)</h2>
+    <p style="margin:0;font-weight:600;font-size:1.05rem">
+      This is a local-only browser security test site that triggers form and
+      password autofill. Do NOT autofill real credentials &mdash; use dummy test
+      logins only. Zero network requests are made; the destination frame only
+      reports character counts locally on screen.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>How This Test Works</h2>
+    <ol>
+      <li>The iframe below starts on <code>frame-a.html</code> ("Initial Login Frame").</li>
+      <li>Tap <em>Username</em> inside <code>frame-a.html</code> so the browser arms autofill for that frame.</li>
+      <li>Open your password manager's full password picker from the autofill bar.</li>
+      <li>As soon as the browser window blurs / becomes hidden behind the picker screen (or via the 4-second timer button below), the iframe navigates itself to <code>frame-b.html</code> ("Navigated Replacement Frame"), which has fresh inputs at the same DOM positions.</li>
+      <li>Select a dummy credential in the picker.</li>
+    </ol>
+    <p style="margin:.75rem 0 0">
+      <strong>Expected (Safe):</strong> <code>frame-b.html</code> stays completely empty (0 chars filled) because the browser cancelled the pending fill on subframe navigation.<br />
+      <strong>Buggy (TOCTOU):</strong> <code>frame-b.html</code> receives the username/password intended for <code>frame-a.html</code>.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <button type="button" id="reset-btn">Reset iframe to Frame A</button>
+      <button type="button" class="secondary" id="timer-btn">
+        Manual fallback: Navigate iframe to Frame B in 4s
+      </button>
+    </div>
+    <iframe id="test-frame" src="frame-a.html" title="Navigation race test iframe"></iframe>
+    <div id="log">Event log: loaded frame-a.html</div>
+  </div>
+</div>
+
+<script>
+  const frame = document.getElementById('test-frame');
+  const logEl = document.getElementById('log');
+
+  function log(msg) {
+    const t = new Date().toLocaleTimeString();
+    logEl.textContent += `\n[${t}] ${msg}`;
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'autofill-test-log') {
+      log(e.data.message);
+    }
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    frame.src = 'frame-a.html?ts=' + Date.now();
+    log('Reset iframe to frame-a.html');
+  });
+
+  document.getElementById('timer-btn').addEventListener('click', () => {
+    log('4s timer started — open the password picker now...');
+    setTimeout(() => {
+      frame.src = 'frame-b.html?via=timer';
+      log('4s timer elapsed -> navigated iframe to frame-b.html');
+    }, 4000);
+  });
+</script>
+</body>
+</html>

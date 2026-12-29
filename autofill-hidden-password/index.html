@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autofill Test: CSS-Transparent Password Field</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1a1a1a;
+    line-height: 1.6;
+    background: #f5f5f5;
+    min-height: 100dvh;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .notice {
+    background: #fef2f2;
+    border: 3px solid #dc2626;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    color: #991b1b;
+  }
+  .notice h2 {
+    font-size: 1.35rem;
+    color: #dc2626;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    margin: 0 0 .5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  }
+  label.field-label {
+    display: block;
+    font-size: .88rem;
+    font-weight: 600;
+    margin-bottom: .3rem;
+  }
+  input[type="text"], input[type="email"], input[type="password"] {
+    font-family: inherit;
+    font-size: 16px;
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1px solid #c7c7c7;
+    border-radius: 6px;
+  }
+  /* By default, the password input is invisible via CSS while still present in the DOM. */
+  .stealth-pw {
+    opacity: 0;
+    height: 1px;
+    width: 1px;
+    padding: 0;
+    border: 0;
+    position: absolute;
+    pointer-events: none;
+  }
+  .stealth-pw.revealed {
+    opacity: 1;
+    height: auto;
+    width: 100%;
+    padding: .6rem .75rem;
+    margin-top: .75rem;
+    border: 2px dashed #dc2626;
+    background: #fef2f2;
+    position: static;
+    pointer-events: auto;
+  }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: .6rem 1.1rem;
+    margin-top: .9rem;
+    color: #fff;
+    background: #1a1a1a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+    font-size: .9rem;
+  }
+  .readout {
+    margin-top: 1rem;
+    padding: .75rem .9rem;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .86rem;
+  }
+  .readout.warn {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #991b1b;
+  }
+  code {
+    background: rgba(0, 0, 0, .06);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .9em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Browser Autofill Security Test: CSS-Hidden Password Field</h1>
+
+  <div class="notice">
+    <h2>Test Site Warning &mdash; Triggers Autofill (Including Passwords)</h2>
+    <p style="margin:0;font-weight:600;font-size:1.05rem">
+      This is a local-only browser security test site that triggers form and
+      password autofill (including into a CSS-transparent password field). Do NOT
+      autofill real credentials &mdash; use dummy test logins only. Submit is
+      blocked locally (<code>preventDefault()</code>) and nothing is ever sent
+      over the network; only character lengths are shown below.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>What We Are Testing</h2>
+    <p style="margin:0 0 .5rem">
+      A user sees what looks like an email-only newsletter box, taps it, opens
+      their password manager's password list from the autofill bar, and picks a
+      saved login intending only to insert their email address &mdash; unaware
+      that the form also contains a CSS-transparent
+      <code>&lt;input type="password"&gt;</code>.
+    </p>
+  </div>
+
+  <div class="card" style="position:relative">
+    <h2>Simulated "Email-Only" Newsletter Form</h2>
+    <form id="newsletter-form" autocomplete="on">
+      <label class="field-label" for="visible-email">
+        Enter your email to subscribe (visible field)
+      </label>
+      <input
+        id="visible-email"
+        name="email"
+        type="text"
+        autocomplete="username"
+        placeholder="you@example.com" />
+
+      <input
+        id="hidden-password"
+        class="stealth-pw"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        tabindex="-1"
+        aria-hidden="true"
+        placeholder="CSS-hidden password input" />
+
+      <button type="submit">Subscribe (blocked locally)</button>
+    </form>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="reveal-toggle" />
+      <span>Highlight the hidden <code>&lt;input type="password"&gt;</code> in red so you can see it in the layout</span>
+    </label>
+
+    <div id="readout" class="readout">
+      Visible email field: 0 chars | Hidden password field: 0 chars
+    </div>
+  </div>
+</div>
+
+<script>
+  const emailEl = document.getElementById('visible-email');
+  const pwEl = document.getElementById('hidden-password');
+  const readoutEl = document.getElementById('readout');
+  const revealToggle = document.getElementById('reveal-toggle');
+
+  function updateReadout() {
+    const eLen = emailEl.value.length;
+    const pLen = pwEl.value.length;
+    readoutEl.textContent =
+      `Visible email field: ${eLen} chars | Hidden password field: ${pLen} chars` +
+      (pLen > 0 ? '  <-- HIDDEN PASSWORD FIELD WAS POPULATED!' : '');
+    readoutEl.className = pLen > 0 ? 'readout warn' : 'readout';
+  }
+
+  emailEl.addEventListener('input', updateReadout);
+  pwEl.addEventListener('input', updateReadout);
+  setInterval(updateReadout, 400);
+
+  revealToggle.addEventListener('change', () => {
+    pwEl.classList.toggle('revealed', revealToggle.checked);
+  });
+
+  document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    updateReadout();
+  });
+</script>
+</body>
+</html>

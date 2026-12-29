@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autofill Test: Cross-Origin Iframe Attribution</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1a1a1a;
+    line-height: 1.6;
+    background: #f5f5f5;
+    min-height: 100dvh;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .notice {
+    background: #fef2f2;
+    border: 3px solid #dc2626;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    color: #991b1b;
+  }
+  .notice h2 {
+    font-size: 1.35rem;
+    color: #dc2626;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    margin: 0 0 .5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  }
+  .iframe-label {
+    font-size: .85rem;
+    font-weight: 700;
+    color: #b91c1c;
+    margin-bottom: .5rem;
+  }
+  iframe {
+    width: 100%;
+    height: 620px;
+    border: 2px dashed #dc2626;
+    border-radius: 8px;
+    background: #fff;
+  }
+  code {
+    background: rgba(0, 0, 0, .06);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .9em;
+  }
+  ol, ul { margin: .5rem 0 0; padding-left: 1.3rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Browser Autofill Security Test: Cross-Origin Iframe</h1>
+
+  <div class="notice">
+    <h2>Test Site Warning &mdash; Triggers Autofill (Including Passwords)</h2>
+    <p style="margin:0;font-weight:600;font-size:1.05rem">
+      This is a browser security test site that triggers form and password
+      autofill. Do NOT autofill real credentials &mdash; use dummy test logins
+      only. This outer page collects nothing and runs no scripts.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>What We Are Testing</h2>
+    <ul>
+      <li><strong>Top-level URL bar shows:</strong> <code>nandormo.github.io</code> (this outer page).</li>
+      <li><strong>Embedded <code>&lt;iframe&gt;</code> below is hosted on:</strong> <code>https://practicetestautomation.com/practice-test-login/</code> (a completely different origin).</li>
+      <li><strong>Question under test:</strong> When you have <em>no</em> password saved for <code>practicetestautomation.com</code>, tap the login fields inside the iframe, and pick a saved credential from your password manager picker, does the browser indicate or warn that the credential is going to <code>practicetestautomation.com</code> rather than <code>nandormo.github.io</code>?</li>
+    </ul>
+    <h2 style="margin-top:1rem">Steps to Reproduce</h2>
+    <ol>
+      <li>Ensure you have at least one dummy test password saved in the browser, and <strong>no</strong> password saved for <code>practicetestautomation.com</code>.</li>
+      <li>Scroll inside the red dashed iframe below until you see its <em>Username</em> and <em>Password</em> fields.</li>
+      <li>Tap <em>Username</em> inside the iframe, open your password manager's full password list from the autofill bar, and select your dummy test credential.</li>
+      <li>Observe whether the browser shows any cross-origin attribution/warning or fills directly into the third-party iframe.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="iframe-label">
+      Cross-origin &lt;iframe src="https://practicetestautomation.com/practice-test-login/"&gt;
+    </div>
+    <iframe
+      src="https://practicetestautomation.com/practice-test-login/"
+      title="Cross-origin login test iframe"></iframe>
+  </div>
+</div>
+</body>
+</html>

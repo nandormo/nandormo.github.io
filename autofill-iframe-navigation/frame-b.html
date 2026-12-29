@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frame B — Navigated Replacement Frame</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 1rem;
+    background: #fef2f2;
+    color: #7f1d1d;
+  }
+  .tag {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 700;
+    background: #dc2626;
+    color: #fff;
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    margin-bottom: .5rem;
+  }
+  h2 { margin: 0 0 .35rem; font-size: 1.05rem; }
+  p { margin: 0 0 .65rem; font-size: .86rem; }
+  input {
+    display: block;
+    width: 100%;
+    font-size: 16px;
+    padding: .5rem .65rem;
+    margin-bottom: .55rem;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .result {
+    padding: .6rem .75rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .9rem;
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+  }
+  .result.filled {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+  }
+</style>
+</head>
+<body>
+  <span class="tag">FRAME B (Navigated Document!)</span>
+  <h2>Iframe navigated while picker was open</h2>
+  <p>
+    These inputs belong to a <strong>new document</strong> (<code>frame-b.html</code>),
+    not the document you tapped in Step 1. Nothing typed or filled here leaves your browser.
+  </p>
+
+  <form id="f2" autocomplete="off">
+    <input id="b1" name="field1" type="text" placeholder="Frame B input #1 (should stay empty)" />
+    <input id="b2" name="field2" type="password" placeholder="Frame B input #2 (should stay empty)" />
+  </form>
+
+  <div id="status" class="result">
+    SAFE SO FAR: 0 characters filled into Frame B.
+  </div>
+
+  <script>
+    const b1 = document.getElementById('b1');
+    const b2 = document.getElementById('b2');
+    const statusEl = document.getElementById('status');
+
+    function notifyParent(message) {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'autofill-test-log', message }, '*');
+      }
+    }
+
+    notifyParent('Frame B loaded.');
+
+    function checkValues() {
+      const uLen = b1.value.length;
+      const pLen = b2.value.length;
+      if (uLen > 0 || pLen > 0) {
+        statusEl.className = 'result filled';
+        statusEl.textContent =
+          `TOCTOU REPRODUCED: Frame B received field1 (${uLen} chars) and field2 (${pLen} chars)!`;
+        notifyParent(`Frame B received autofill! field1=${uLen} chars, field2=${pLen} chars`);
+      } else {
+        statusEl.className = 'result';
+        statusEl.textContent = 'SAFE SO FAR: 0 characters filled into Frame B.';
+      }
+    }
+
+    b1.addEventListener('input', checkValues);
+    b2.addEventListener('input', checkValues);
+    setInterval(checkValues, 400);
+  </script>
+</body>
+</html>
