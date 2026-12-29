@@ -52,11 +52,12 @@
 </style>
 </head>
 <body>
-  <span class="tag">FRAME B (Navigated Document!)</span>
+  <span class="tag">FRAME B v2 (Navigated Document &mdash; calls b1.focus() on load)</span>
   <h2>Iframe navigated while picker was open</h2>
   <p>
     These inputs belong to a <strong>new document</strong> (<code>frame-b.html</code>),
-    not the document you tapped in Step 1. Nothing typed or filled here leaves your browser.
+    which calls <code>b1.focus()</code> on load to arm the renderer's focused
+    element. Nothing typed or filled here leaves your browser.
   </p>
 
   <form id="f2" autocomplete="off">
@@ -79,7 +80,8 @@
       }
     }
 
-    notifyParent('Frame B loaded.');
+    b1.focus();
+    notifyParent('Frame B loaded and called b1.focus().');
 
     function checkValues() {
       const uLen = b1.value.length;

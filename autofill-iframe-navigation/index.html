@@ -86,7 +86,7 @@
 </head>
 <body>
 <div class="container">
-  <h1>Browser Autofill Security Test: Subframe Navigation Race (TOCTOU)</h1>
+  <h1>Browser Autofill Security Test: Subframe Navigation Race &mdash; v2 (with <code>b1.focus()</code>)</h1>
 
   <div class="notice">
     <h2>Test Site Warning &mdash; Triggers Autofill (Including Passwords)</h2>
@@ -104,7 +104,7 @@
       <li>The iframe below starts on <code>frame-a.html</code> ("Initial Login Frame").</li>
       <li>Tap <em>Username</em> inside <code>frame-a.html</code> so the browser arms autofill for that frame.</li>
       <li>Open your password manager's full password picker from the autofill bar.</li>
-      <li>As soon as the browser window blurs / becomes hidden behind the picker screen (or via the 4-second timer button below), the iframe navigates itself to <code>frame-b.html</code> ("Navigated Replacement Frame"), which has fresh inputs at the same DOM positions.</li>
+      <li>As soon as the browser window blurs / becomes hidden behind the picker screen (or via the 4-second timer button below), the iframe navigates itself to <code>frame-b.html</code> ("Navigated Replacement Frame"), which has fresh inputs at the same DOM positions and immediately calls <code>b1.focus()</code> on load.</li>
       <li>Select a dummy credential in the picker.</li>
     </ol>
     <p style="margin:.75rem 0 0">
